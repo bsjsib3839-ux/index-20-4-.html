@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS Emergency System</title>
+
+<style>
+body{
+font-family: Arial;
+direction: rtl;
+margin:0;
+background:#111;
+color:white;
+text-align:center;
+}
+
+header{
+background:#e91e63;
+padding:15px;
+font-size:20px;
+}
+
+button{
+width:80%;
+padding:15px;
+margin:10px;
+border:none;
+border-radius:12px;
+font-size:16px;
+cursor:pointer;
+}
+
+.sos{
+background:red;
+color:white;
+font-size:20px;
+font-weight:bold;
+}
+
+.call{
+background:#4caf50;
+}
+
+.sms{
+background:#2196f3;
+}
+
+.info{
+background:#444;
+color:white;
+}
+
+#status{
+margin-top:15px;
+padding:10px;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚨 نظام الإنقاذ SOS الحقيقي</header>
+
+<button class="sos" onclick="sendSOS()">🚨 SOS إرسال رسالة طوارئ</button>
+
+<button class="call" onclick="callFamily()">📞 اتصال بالأهل</button>
+
+<button class="sms" onclick="getLocation()">📍 عرض موقعي</button>
+
+<button class="info" onclick="stop()">⛔ إيقاف</button>
+
+<div id="status"></div>
+
+<script>
+
+/* ---------------- SOS ---------------- */
+function sendSOS(){
+
+let phone = "+9647XXXXXXXXX"; // عدلي رقم الأهل هنا
+
+let message = "🚨 أنا بخطر وهذا موقعي: ";
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition((pos)=>{
+
+let lat = pos.coords.latitude;
+let lon = pos.coords.longitude;
+
+let locationLink = `https://maps.google.com/?q=${lat},${lon}`;
+
+let fullMessage = message + " " + locationLink;
+
+// فتح SMS جاهز
+let smsURL = `sms:${phone}?body=${encodeURIComponent(fullMessage)}`;
+
+window.location.href = smsURL;
+
+}, ()=>{
+
+// إذا GPS ما اشتغل
+let fallback = "🚨 أنا بخطر لكن ماكو موقع متوفر";
+
+window.location.href =
+`sms:${phone}?body=${encodeURIComponent(fallback)}`;
+
+});
+
+}else{
+
+window.location.href =
+`sms:${phone}?body=🚨 أنا بخطر`;
+
+}
+
+}
+
+/* ---------------- LOCATION ---------------- */
+function getLocation(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition((pos)=>{
+
+let lat = pos.coords.latitude;
+let lon = pos.coords.longitude;
+
+document.getElementById("status").innerHTML =
+"📍 موقعك: <br> https://maps.google.com/?q=" + lat + "," + lon;
+
+});
+
+}else{
+alert("GPS غير مدعوم");
+}
+
+}
+
+/* ---------------- CALL ---------------- */
+function callFamily(){
+window.location.href = "tel:+9647XXXXXXXXX";
+}
+
+/* ---------------- STOP ---------------- */
+function stop(){
+document.getElementById("status").innerHTML =
+"⛔ تم إيقاف النظام";
+}
+
+</script>
+
+</body>
+</html>
